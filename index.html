@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .container-principal {
+        display: flex;
+        height: 100vh;
+        /* poderia ter colocado no html e no body um widht e height de 100% e no body margin 0  */
+        padding: 8px;
+        box-sizing: border-box;
+        gap: 20px;
+      }
+
+      .lado-direito {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 20px;
+      }
+      #tarefas {
+        flex: 1;
+        border: 2px solid black;
+        box-sizing: border-box;
+
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+      }
+
+      .item-tarefa {
+        width: 100%;
+        padding: 12px;
+        background-color: #f0f0f0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+
+      #pega-tarefa,
+      #add-tarefa {
+        flex: 1;
+        border: 2px solid black;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-principal">
+      <div id="tarefas">
+        <h1>Tarefas</h1>
+        <ul id="lista-tarefas"></ul>
+      </div>
+      <div class="lado-direito">
+        <div id="add-tarefa">
+          <input
+            type="text"
+            id="input-add"
+            placeholder="Insira a nova tarefa: "
+          />
+          <button id="btn-add">Adicionar</button>
+        </div>
+        <div id="pega-tarefa">
+          <input
+            type="text"
+            id="input-pega"
+            placeholder="Insira a ID da tarefa desejada: "
+          />
+          <button id="btn-pega">Pegar</button>
+          <p id="texto-tarefa">Id</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const btnAdd = document.getElementById("btn-add");
+      const inputAdd = document.getElementById("input-add");
+      const btnPega = document.getElementById("btn-pega");
+      const inputPega = document.getElementById("input-pega");
+      const textoTarefa = document.getElementById("texto-tarefa");
+      const listaTarefasUl = document.getElementById("lista-tarefas");
+
+      btnAdd.onclick = async () => {
+        const tarefaJson = {
+          tarefa: inputAdd.value,
+        };
+        const resposta = await fetch("/tarefas", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(tarefaJson),
+        });
+
+        const deuSucesso = await resposta.json();
+        deuSucesso.sucesso && alert("Tarefa criada com sucesso!");
+        !deuSucesso.sucesso && alert("Se perdeu no caminho...");
+
+        carregaTarefas();
+      };
+
+      btnPega.onoclick = async () => {
+        const idBuscado = inputPega.value;
+        const resposta = await fetch(`/tarefas${indice}`);
+        const tarefaObj = await resposta.json();
+        textoTarefa.innerHTML = tarefaObj.tarefa;
+      };
+
+      async function carregaTarefas() {
+        const resposta = await fetch("/tarefas");
+        const tarefas = await resposta.json();
+        const tarefasLis = tarefas
+          .map((tarefa) => `<li>${tarefa}</li>`)
+          .join("");
+
+        listaTarefasUl.innerHTML = tarefasLis;
+      }
+
+      carregaTarefas();
+    </script>
+  </body>
+</html>
