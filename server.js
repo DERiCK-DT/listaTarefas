@@ -28,16 +28,14 @@ app.get("/tarefas", (req, res) => {
 app.get("/tarefas/:indice", (req, res) => {
   const indice = req.params.indice;
   const tarefa = tarefas[indice];
-  res.send({ tarefa: tarefa ? tarefa : "" });
+  res.json({ tarefa: tarefa ? tarefa : "" });
 });
 
 app.post("/tarefas", (req, res) => {
   const novaTarefa = req.body.tarefa;
-  novaTarefa.length < 4 || novaTarefa.length > 128
-    ? res.json({ success: false })
-    : (tarefas.push(novaTarefa), res.json({ success: true }));
-  tarefas.push(novaTarefa);
-  res.json({ success: novaTarefa });
+  const tarefaEhValida = novaTarefa.length > 4 && novaTarefa.length < 128;
+  tarefaEhValida && tarefas.push(novaTarefa);
+  res.json({ sucesso: tarefaEhValida });
 });
 
 app.listen(port, () => console.log("Server tá on!"));

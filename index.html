@@ -74,7 +74,7 @@
             placeholder="Insira a ID da tarefa desejada: "
           />
           <button id="btn-pega">Pegar</button>
-          <p id="texto-tarefa">Id</p>
+          <p id="texto-tarefa"></p>
         </div>
       </div>
     </div>
@@ -106,9 +106,9 @@
         carregaTarefas();
       };
 
-      btnPega.onoclick = async () => {
+      btnPega.onclick = async () => {
         const idBuscado = inputPega.value;
-        const resposta = await fetch(`/tarefas${indice}`);
+        const resposta = await fetch(`/tarefas/${idBuscado}`);
         const tarefaObj = await resposta.json();
         textoTarefa.innerHTML = tarefaObj.tarefa;
       };
